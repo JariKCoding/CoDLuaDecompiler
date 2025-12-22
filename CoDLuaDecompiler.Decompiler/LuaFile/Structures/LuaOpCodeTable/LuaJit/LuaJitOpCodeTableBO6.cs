@@ -65,8 +65,8 @@ namespace CoDLuaDecompiler.Decompiler.LuaFile.Structures.LuaOpCodeTable.LuaJit
                 {54, LuaJitOpCode.TDUP},
                 {55, LuaJitOpCode.GGET},
                 {56, LuaJitOpCode.GSET},
-                {57, LuaJitOpCode.UNKNW}, // TODO: figure out what these do
-                {58, LuaJitOpCode.UNKNW}, // TODO: figure out what these do
+                {57, LuaJitOpCode.HGGET},
+                {58, LuaJitOpCode.HGSET},
                 {59, LuaJitOpCode.TGETV},
                 {60, LuaJitOpCode.TGETS},
                 {61, LuaJitOpCode.TGETB},

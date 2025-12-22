@@ -72,6 +72,8 @@
         public static LuaJitOpCodeDef TDUP = new LuaJitOpCodeDef("TDUP", LuaJitArgumentType.Dst, LuaJitArgumentType.None, LuaJitArgumentType.Tab);
         public static LuaJitOpCodeDef GGET = new LuaJitOpCodeDef("GGET", LuaJitArgumentType.Dst, LuaJitArgumentType.None, LuaJitArgumentType.Str);
         public static LuaJitOpCodeDef GSET = new LuaJitOpCodeDef("GSET", LuaJitArgumentType.Var, LuaJitArgumentType.None, LuaJitArgumentType.Str);
+        public static LuaJitOpCodeDef HGGET = new LuaJitOpCodeDef("HGGET", LuaJitArgumentType.Dst, LuaJitArgumentType.None, LuaJitArgumentType.Str); // hash version of GGET
+        public static LuaJitOpCodeDef HGSET = new LuaJitOpCodeDef("HGSET", LuaJitArgumentType.Var, LuaJitArgumentType.None, LuaJitArgumentType.Str); // hash version of GSET
         public static LuaJitOpCodeDef TGETV = new LuaJitOpCodeDef("TGETV", LuaJitArgumentType.Dst, LuaJitArgumentType.Var, LuaJitArgumentType.Var);
         public static LuaJitOpCodeDef TGETS = new LuaJitOpCodeDef("TGETS", LuaJitArgumentType.Dst, LuaJitArgumentType.Var, LuaJitArgumentType.Str);
         public static LuaJitOpCodeDef TGETB = new LuaJitOpCodeDef("TGETB", LuaJitArgumentType.Dst, LuaJitArgumentType.Var, LuaJitArgumentType.Lit);

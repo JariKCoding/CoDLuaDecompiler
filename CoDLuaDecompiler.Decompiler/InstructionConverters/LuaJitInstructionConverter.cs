@@ -392,6 +392,18 @@ namespace CoDLuaDecompiler.Decompiler.InstructionConverters
                             _symbolTable.GetGlobal(luaFunction.Constants[(int) i.CD].ToString(), (int)i.CD),
                             new IdentifierReference(_symbolTable.GetRegister(i.A))));
                         break;
+                    case "HGGET": // BO7 specific
+                        instrs.Add(new Assignment(
+                            _symbolTable.GetRegister(i.A),
+                            new IdentifierReference(_symbolTable.GetGlobal("_G", (int)i.A), ConvertLuaJitConstant(luaFunction.Constants[(int)i.CD], -1))
+                        ));
+                        break;
+                    case "HGSET": // BO7 specific
+                        instrs.Add(new Assignment(
+                            new IdentifierReference(_symbolTable.GetGlobal("_G", (int)i.CD), ConvertLuaJitConstant(luaFunction.Constants[(int)i.CD], -1)),
+                            new IdentifierReference(_symbolTable.GetRegister(i.A))
+                        ));
+                        break;
                     case "TGETV":
                         instrs.Add(new Assignment(
                             RegisterReference(i.A),

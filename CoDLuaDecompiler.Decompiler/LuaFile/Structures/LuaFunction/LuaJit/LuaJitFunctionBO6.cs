@@ -44,18 +44,21 @@ namespace CoDLuaDecompiler.Decompiler.LuaFile.Structures.LuaFunction.LuaJit
             {
                 Console.WriteLine("{0:X}", Reader.BaseStream.Position);
                 Console.WriteLine("TYPE 3");
-                Console.WriteLine(Reader.ReadBytes(4).ToString());
+                //Console.WriteLine(Reader.ReadBytes(4).ToString());
             }
             if (type == 4)
             {
-                var hi = Reader.ReadULEB128();
-                var lo = Reader.ReadULEB128();
-                var hashType = Reader.ReadByte();
-                var hash = ((hi << 32) | lo) & AppInfo.HashMask;
+                sbyte hashType = Reader.ReadSByte();
+                ulong hash = 0;
+                if (hashType >= 0)
+                {
+                    hash = Reader.ReadUInt64();
+                }
+
                 if (Decompiler.HashEntries.ContainsKey(hash))
                     return new LuaJitConstant(Decompiler.HashEntries[hash]);
 
-                return new LuaJitConstant(hash, hashType);
+                return new LuaJitConstant(hash, hashType & 0x7f);
             }
             Console.WriteLine("unknown TYPE " + type);
 
@@ -70,13 +73,17 @@ namespace CoDLuaDecompiler.Decompiler.LuaFile.Structures.LuaFunction.LuaJit
                 return new LuaJitConstant(Encoding.UTF8.GetString(Reader.ReadBytes((int)(type - 6))));
             if (type == 5)
             {
-                var hi = Reader.ReadULEB128();
-                var lo = Reader.ReadULEB128();
-                var hashType = Reader.ReadByte();
-                var hash = ((hi << 32) | lo) & AppInfo.HashMask;
+                sbyte hashType = (sbyte)Reader.ReadByte();
+                ulong hash = 0;
+                if (hashType >= 0)
+                {
+                    hash = Reader.ReadUInt64();
+                }
+
                 if (Decompiler.HashEntries.ContainsKey(hash))
                     return new LuaJitConstant(Decompiler.HashEntries[hash]);
-                return new LuaJitConstant(hash, hashType);
+
+                return new LuaJitConstant(hash, hashType & 0x7f);
             }
             if (type == 3)
                 return new LuaJitConstant(Reader.ReadLEB128());
