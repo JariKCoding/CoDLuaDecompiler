@@ -1,3 +1,6 @@
+> [!WARNING]
+> This fork is no longer being maintained. If you want a fast, up-to-date lua decompiler for Call of Duty, my work has shifted over to [cod-luajit-decompiler](https://github.com/Nico-Posada/cod-luajit-decompiler) which is much faster and gives more accurate decompilations.
+
 # Overview
 [![Releases](https://img.shields.io/github/downloads/JariKCoding/CoDLuaDecompiler/total.svg)](https://github.com/JariKCoding/CoDLuaDecompiler/)
 
