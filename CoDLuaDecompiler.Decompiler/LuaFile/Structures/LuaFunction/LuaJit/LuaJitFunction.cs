@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using CoDLuaDecompiler.Common;
 using CoDLuaDecompiler.Decompiler.Extensions;
 using CoDLuaDecompiler.Decompiler.IR.Functions;
 using CoDLuaDecompiler.Decompiler.LuaFile.LuaJit;
@@ -141,7 +142,7 @@ namespace CoDLuaDecompiler.Decompiler.LuaFile.Structures.LuaFunction.LuaJit
                 
                 if (!String.IsNullOrEmpty(str) && str.Length > 10 && str.StartsWith("x64:"))
                 {
-                    var hash = Convert.ToUInt64(str.Substring(4).Replace(".lua", ""), 16) & 0xFFFFFFFFFFFFFFF;
+                    var hash = Convert.ToUInt64(str.Substring(4).Replace(".lua", ""), 16) & AppInfo.HashMask;
                     if (Decompiler.HashEntries.ContainsKey(hash))
                         str = Decompiler.HashEntries[hash];
                     else
@@ -176,7 +177,21 @@ namespace CoDLuaDecompiler.Decompiler.LuaFile.Structures.LuaFunction.LuaJit
             var arrayItemsCount = Reader.ReadULEB128();
             var hashItemsCount = Reader.ReadULEB128();
 
-            for (ulong i = 0; i < arrayItemsCount; i++) table.Array.Add(ReadTableItem());
+            // LuaJIT serialises the array part starting at index 0, but Lua
+            // arrays start at 1, so the first slot is a placeholder that is
+            // almost always nil. Keep it only when it holds a real value, and
+            // then as an explicit key.
+            for (ulong i = 0; i < arrayItemsCount; i++)
+            {
+                var item = ReadTableItem();
+                if (i == 0)
+                {
+                    if (item.Type != LuaJitConstantType.Nil)
+                        table.Dictionary.Add(new LuaJitConstant(0.0), item);
+                    continue;
+                }
+                table.Array.Add(item);
+            }
 
             for (ulong i = 0; i < hashItemsCount; i++)
             {
@@ -191,8 +206,10 @@ namespace CoDLuaDecompiler.Decompiler.LuaFile.Structures.LuaFunction.LuaJit
 
         protected virtual double ReadNumber()
         {
-            var hi = Reader.ReadULEB128();
+            // LuaJIT writes the low word first, then the high word
+            // (bcwrite_ktabk, BCDUMP_KTAB_NUM case).
             var lo = Reader.ReadULEB128();
+            var hi = Reader.ReadULEB128();
 
             return AssembleNumber(lo, hi);
         }

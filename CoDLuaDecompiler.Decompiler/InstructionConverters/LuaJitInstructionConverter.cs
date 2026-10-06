@@ -40,7 +40,7 @@ namespace CoDLuaDecompiler.Decompiler.InstructionConverters
             if (con.Type == LuaJitConstantType.Boolean)
                 return new Constant(con.BoolValue, id);
             if (con.Type == LuaJitConstantType.Hash)
-                return new Constant(con.HashValue, id);
+                return new Constant(con.HashValue, con.HashType, id);
             if (con.Type == LuaJitConstantType.Function)
             {
                 foreach (var upvalueReference in con.Function.UpvalueReferences)
@@ -391,6 +391,18 @@ namespace CoDLuaDecompiler.Decompiler.InstructionConverters
                         instrs.Add(new Assignment(
                             _symbolTable.GetGlobal(luaFunction.Constants[(int) i.CD].ToString(), (int)i.CD),
                             new IdentifierReference(_symbolTable.GetRegister(i.A))));
+                        break;
+                    case "HGGET": // BO7 specific
+                        instrs.Add(new Assignment(
+                            _symbolTable.GetRegister(i.A),
+                            new IdentifierReference(_symbolTable.GetGlobal("_G", (int)i.A), ConvertLuaJitConstant(luaFunction.Constants[(int)i.CD], -1))
+                        ));
+                        break;
+                    case "HGSET": // BO7 specific
+                        instrs.Add(new Assignment(
+                            new IdentifierReference(_symbolTable.GetGlobal("_G", (int)i.CD), ConvertLuaJitConstant(luaFunction.Constants[(int)i.CD], -1)),
+                            new IdentifierReference(_symbolTable.GetRegister(i.A))
+                        ));
                         break;
                     case "TGETV":
                         instrs.Add(new Assignment(
